@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <title>Monthiversary Quiz for Melika 💗</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #fff;
+      margin: 0;
+      padding: 0;
+      color: #333;
+      text-align: center;
+    }
+    h1 {
+      font-size: 1.5em;
+      margin-top: 20px;
+      color: #e91e63;
+    }
+    h2 {
+      font-size: 1em;
+      color: #777;
+      margin-bottom: 20px;
+    }
+    .quiz-container {
+      max-width: 600px;
+      margin: auto;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      background: #fff;
+    }
+    .question-number {
+      font-size: 0.9em;
+      color: #e91e63;
+      margin-bottom: 10px;
+    }
+    .question-text {
+      font-size: 1.2em;
+      margin-bottom: 20px;
+    }
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .option {
+      background: #f8bbd0;
+      padding: 10px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      font-size: 1em;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      user-select: none;
+    }
+    .option.correct {
+      transform: scale(0.35);
+    }
+    .option.shrinking {
+      opacity: 0.7;
+      transform: scale(0.75);
+    }
+    .hidden {
+      display: none;
+    }
+    .hearts {
+      position: relative;
+      height: 50px;
+      margin-top: 20px;
+    }
+    .heart {
+      position: absolute;
+      font-size: 20px;
+      color: #e91e63;
+      animation: floatUp 1.5s ease forwards;
+    }
+    @keyframes floatUp {
+      0% {opacity:1; transform: translateY(0);}
+      100% {opacity:0; transform: translateY(-50px);}
+    }
+    .end-screen {
+      font-size: 1.2em;
+      color: #e91e63;
+      line-height: 1.8em;
+    }
+    @media (max-width: 600px) {
+      .option {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>A little quiz for Melika 💗</h1>
+  <h2>ببینیم واقعاً جواب درست رو پیدا می‌کنی یا نه :)</h2>
+  <div class="quiz-container">
+    <div class="question-number"></div>
+    <div class="question-text"></div>
+    <div class="options"></div>
+    <div class="hearts"></div>
+    <div class="end-screen hidden"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        text: "ملیکا منو دوست داری؟",
+        options: ["نه","اصلا","حالم بهم میخوره ازت","اره دوست دارم"],
+        correct: "اره دوست دارم"
+      },
+      {
+        text: "هنوزم میخوای بینمون یه متر فاصله باشه؟",
+        options: ["اره","معلومه","نه می‌خوام بغلم کنی و اسیرت بشم","شک نکن باید فاصله باشه"],
+        correct: "نه می‌خوام بغلم کنی و اسیرت بشم"
+      },
+      {
+        text: "اگر من سوسک بودم بازم دوسم داشتی؟ 😂",
+        options: ["نه","ارهههههه عشقم تو سوسک منی","کص‌نگو","اییش چندش"],
+        correct: "کص‌نگو"
+      },
+      {
+        text: "از اینکه قرارع فردا همو ببینیم خوشحالی؟",
+        options: ["نه تنفرم","نه اصلا","برو بابا","دلت خوشه هاااااا","من حوصله تو ندارم","گمشو بابا","اره عشقم"],
+        correct: "اره عشقم"
+      },
+      {
+        text: "فردا میایی خونمون؟",
+        options: ["نه","نه","نه","نه","نه","نه","نه","نه","نه","نه","نه","اره"],
+        correct: "اره"
+      }
+    ];
+
+    let currentQuestion = 0;
+
+    function renderQuestion() {
+      const q = questions[currentQuestion];
+      document.querySelector('.question-number').textContent = `Question ${currentQuestion+1} / ${questions.length}`;
+      document.querySelector('.question-text').textContent = q.text;
+      const optionsContainer = document.querySelector('.options');
+      optionsContainer.innerHTML = '';
+      let shuffled = q.options.sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const div = document.createElement('div');
+        div.className = 'option';
+        div.textContent = opt;
+        if(opt === q.correct){
+          div.classList.add('correct');
+        }
+        div.addEventListener('click', () => handleOptionClick(div, opt === q.correct));
+        optionsContainer.appendChild(div);
+      });
+    }
+
+    function handleOptionClick(el, isCorrect){
+      if(isCorrect){
+        showHearts();
+        setTimeout(() => {
+          currentQuestion++;
+          if(currentQuestion < questions.length){
+            renderQuestion();
+          } else {
+            showEndScreen();
+          }
+        }, 1500);
+      } else {
+        shrinkOption(el);
+      }
+    }
+
+    function shrinkOption(el){
+      let scale = el.style.transform.match(/scale\((.*?)\)/);
+      let currentScale = scale ? parseFloat(scale[1]) : 1;
+      let newScale = currentScale * 0.75;
+      el.style.transform = `scale(${newScale}) translate(${(Math.random()-0.5)*20}px, ${(Math.random()-0.5)*20}px)`;
+      el.style.opacity = newScale;
+      if(newScale < 0.2){
+        el.style.opacity = 0;
+        el.style.pointerEvents = 'none';
+      }
+    }
+
+    function showHearts(){
+      const heartsContainer = document.querySelector('.hearts');
+      heartsContainer.innerHTML = '';
+      for(let i=0;i<5;i++){
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.textContent = '💗';
+        heart.style.left = `${Math.random()*80+10}%`;
+        heartsContainer.appendChild(heart);
+      }
+    }
+
+    function showEndScreen(){
+      document.querySelector('.options').classList.add('hidden');
+      document.querySelector('.question-text').classList.add('hidden');
+      document.querySelector('.question-number').classList.add('hidden');
+      const end = document.querySelector('.end-screen');
+      end.classList.remove('hidden');
+      end.innerHTML = `
+        خب... بالاخره پیداش کردی 😂❤️<br><br>
+        حالا که همه جوابای غلط رو کوچیک کردی،<br>
+        بذار یه چیزو بدونی...<br><br>
+        جواب درست از اول جلوی چشمت بود.<br><br>
+        <strong>Happy Monthiversary Melika ❤️</strong><br><br>
+        دوستت دارم، حتی اگه برای پیدا کردن جواب درست مجبور شی همه گزینه‌ها رو نابود کنی 😂
+      `;
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
